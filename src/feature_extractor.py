@@ -1,4 +1,4 @@
-"""Compatibility wrapper for the original README. Prefer reprscope.extract for new code."""
+"""ReprScope adapter for scripts using the FeatureExtractor API."""
 
 from pathlib import Path
 

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reprscope"
-version = "2.0.0"
-description = "Explore PyTorch representations across CNNs, Transformers and diffusion models."
+version = "2.0.1"
+description = "Visualize and compare PyTorch representations across CNNs, vision and text Transformers, and DiT."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -29,7 +29,9 @@ reprscope = "reprscope.cli:main"
 resnet50-tsne = "reprscope.cli:legacy_main"
 
 [project.urls]
-Repository = "https://github.com/dcx1110/resnet50-tsne-visualization"
+Repository = "https://github.com/dcx1110/ReprScope"
+Documentation = "https://github.com/dcx1110/ReprScope/blob/main/docs/guide.md"
+Releases = "https://github.com/dcx1110/ReprScope/releases"
 
 [tool.setuptools]
 packages = ["reprscope", "src"]

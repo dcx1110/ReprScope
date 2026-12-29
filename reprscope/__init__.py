@@ -3,7 +3,7 @@
 from .features import FeatureSet
 from .reduction import project
 
-__version__ = "2.0.0"
+__version__ = "2.0.1"
 
 
 # Keep the NPZ-to-figure path independent of torch initialization.

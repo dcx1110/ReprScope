@@ -1,4 +1,5 @@
-# Paths are relative to your working directory. CLI flags take precedence.
+# ReprScope image experiment. Paths are relative to the working directory.
+# Choose an architecture with 'reprscope models' or override it with --model.
 model:
   architecture: resnet50
   pretrained: true
@@ -29,5 +30,5 @@ system:
   device: auto
   seed: 42
 output:
-  directory: ./runs/resnet50
+  directory: ./runs/images
   save_features: true

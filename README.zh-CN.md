@@ -1,21 +1,21 @@
-# ReprScope · 深度模型特征可视化
+# ReprScope · PyTorch 特征可视化与模型对比
 
-[English](README.md) · [下载 v2.0.0](https://github.com/dcx1110/resnet50-tsne-visualization/releases/tag/v2.0.0) · [模型与池化指南](docs/guide.md) · [示例代码](examples) · [MIT 开源许可](LICENSE)
+[English](README.md) · [简体中文](README.zh-CN.md) · [下载 v2.0.1](https://github.com/dcx1110/ReprScope/releases/tag/v2.0.1) · [模型与池化指南](docs/guide.md) · [示例代码](examples) · [MIT 开源许可](LICENSE)
 
-用同一套 PyTorch 接口提取 CNN、视觉 Transformer、文本编码器和扩散 Transformer 的中间特征。每个点代表一条样本。选中它，可以查看另一个模型如何表示同一条样本，以及两个模型认为哪些样本与它最相近。
+**不同模型会认为哪些样本最相似？** ReprScope 可以提取 CNN、视觉与文本 Transformer、扩散 Transformer（DiT）的中间特征。选中一个样本，就能比较不同模型、网络层或扩散时间步为它找出的近邻。支持 t-SNE、PCA 和 UMAP 三种降维方法。
 
-**免安装体验**　[下载交互示例](https://github.com/dcx1110/resnet50-tsne-visualization/releases/download/v2.0.0/ReprScope-2.0.0-demos.zip)，解压后用浏览器打开 `comparison.html`。点击一个样本即可查看两个模型各自的近邻。所有页面都能离线使用，无需安装 Python。
+**免安装体验**　[下载交互示例](https://github.com/dcx1110/ReprScope/releases/download/v2.0.1/ReprScope-2.0.1-demos.zip)，解压后用浏览器打开 `comparison.html`。点击一个样本即可查看两个模型各自的近邻。所有页面都能离线使用，无需安装 Python。
 
 ![同一批手写数字的 CNN 与 ViT 特征分布](docs/assets/digits.png)
 
 这张图来自实际训练的小型 CNN 和 ViT。两者使用相同的 1,257 张训练图和 540 张测试图。CNN 训练 10 轮，ViT 训练 25 轮。上图只展示测试集。两个模型分别在 64 维空间中为每张图找出最近的 10 张图，平均有 **44.5%** 的近邻重合。这个指标衡量局部相似性，不能据此判断准确率高低。左右两图各自拟合 t-SNE，坐标和簇的位置不能跨图直接比较。
 
-## 安装 ReprScope 2.0
+## 安装 ReprScope
 
-使用命令行和 Python API 时，可直接[下载 wheel 安装包](https://github.com/dcx1110/resnet50-tsne-visualization/releases/download/v2.0.0/reprscope-2.0.0-py3-none-any.whl)。在 Python 3.10 或更高版本的环境中，进入下载目录后运行以下命令。
+使用命令行和 Python API 时，可直接[下载 wheel 安装包](https://github.com/dcx1110/ReprScope/releases/download/v2.0.1/reprscope-2.0.1-py3-none-any.whl)。在 Python 3.10 或更高版本的环境中，进入下载目录后运行以下命令。
 
 ```bash
-python -m pip install ./reprscope-2.0.0-py3-none-any.whl
+python -m pip install ./reprscope-2.0.1-py3-none-any.whl
 reprscope demo --architecture vit --out runs/vit
 ```
 
@@ -23,18 +23,18 @@ reprscope demo --architecture vit --out runs/vit
 
 ### 从源码安装
 
-请使用 Python 3.10 或更高版本。如果已有本地仓库，在 `main` 分支执行 `git pull --ff-only` 后跳过前两行。Windows PowerShell 用户请用 `.venv\Scripts\Activate.ps1` 激活虚拟环境。
+请使用 Python 3.10 或更高版本。如果已有本地仓库，请先[更新远端地址](docs/guide.md#existing-checkouts)，再跳过前两行。Windows PowerShell 用户请用 `.venv\Scripts\Activate.ps1` 激活虚拟环境。
 
 ```bash
-git clone https://github.com/dcx1110/resnet50-tsne-visualization.git
-cd resnet50-tsne-visualization
+git clone https://github.com/dcx1110/ReprScope.git
+cd ReprScope
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
 reprscope --version
 ```
 
-需要特定 CUDA 版本时，请在激活虚拟环境后、安装 ReprScope 前，先安装与设备匹配的 PyTorch 和 torchvision。下文命令默认从仓库根目录执行。单独安装 wheel 可使用 Python 包和两个命令行入口，示例脚本、YAML 配置和 `main.py` 随源码提供。
+需要特定 CUDA 版本时，请在激活虚拟环境后、安装 ReprScope 前，先安装与设备匹配的 PyTorch 和 torchvision。下文命令默认从仓库根目录执行。单独安装 wheel 可使用 Python 包和 `reprscope` 命令，示例脚本、YAML 配置和 `main.py` 随源码提供。
 
 ## 先跑一个离线实验
 
@@ -149,16 +149,17 @@ reprscope project runs/cnn/features.npz --method umap --n-neighbors 20 --out run
 
 默认 t-SNE 会根据样本数设置 perplexity。若自行设置，需满足 `0 < perplexity < N`。大数据集可先随机抽样并用 PCA 预览。对比时两份数据必须有相同的样本 ID 集合和一致的标签。特征维度可以不同。
 
-## 从原版迁移
+## 用配置文件对比图像模型
 
-保留了 `python main.py`、`resnet50-tsne` 和 `from src.feature_extractor import FeatureExtractor`。原仓库的 MIT 许可与仓库名保持不变。配置文件实际路径为 [config/default_config.yaml](config/default_config.yaml)，命令行同名选项优先。
+在 [YAML 配置文件](config/default_config.yaml) 中设置模型、数据集、批量大小和降维方法。命令行参数优先，同一份配置可以用于多个模型。下面的命令在 CIFAR-10 中选取相同的 500 张图，分别提取 ResNet-50 和 ViT 的特征，然后按样本 ID 对齐比较。
 
 ```bash
-python main.py --config config/default_config.yaml --download --limit 500
-python main.py --dataset folder --data-path images --model-path ./models/resnet50.pth --output-path sample.jpg
+reprscope images --config config/default_config.yaml --model resnet50 --download --limit 500 --out runs/cnn-cifar
+reprscope images --config config/default_config.yaml --model vit_b_16 --limit 500 --out runs/vit-cifar
+reprscope compare runs/cnn-cifar/features.npz runs/vit-cifar/features.npz --names ResNet-50 ViT-B/16 --out runs/cifar-pair
 ```
 
-旧缓存里的 `features` 如果只是 `[N,2]` 投影坐标，无法恢复高维特征，需要重新提取。更多细节见[迁移说明](docs/guide.md#migration)。
+从仓库根目录运行 `python main.py` 可以查看全部命令。例如，`python main.py demo --architecture vit` 会运行离线 ViT 实验。已有本地仓库的用户可以用 `git remote set-url origin https://github.com/dcx1110/ReprScope.git` 更新远端地址。
 
 ## 开发验证
 

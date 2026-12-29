@@ -1,21 +1,21 @@
-# ReprScope
+# ReprScope · PyTorch feature visualization
 
-**Explore the features inside a PyTorch model.** Extract one vector per sample, project it to two dimensions and inspect which neighbors change between models, layers or diffusion steps.
+[English](README.md) · [简体中文](README.zh-CN.md) · [Download v2.0.1](https://github.com/dcx1110/ReprScope/releases/tag/v2.0.1) · [Model and pooling guide](docs/guide.md) · [Examples](examples) · [MIT license](LICENSE)
 
-[简体中文](README.zh-CN.md) · [Download v2.0.0](https://github.com/dcx1110/resnet50-tsne-visualization/releases/tag/v2.0.0) · [Model and pooling guide](docs/guide.md) · [Examples](examples) · [MIT license](LICENSE)
+**Which samples does a model consider similar?** ReprScope lets you compare the neighbors of the same sample across CNNs, vision and text Transformers, and diffusion Transformers (DiT). Inspect different layers or noise levels, then explore the results with t-SNE, PCA or UMAP.
 
-**Try it without Python.** [Download the interactive demos](https://github.com/dcx1110/resnet50-tsne-visualization/releases/download/v2.0.0/ReprScope-2.0.0-demos.zip), unzip the archive and open `comparison.html` in a browser. Click a sample to inspect its neighbors in both models. The pages work offline.
+**Try it without Python.** [Download the interactive demos](https://github.com/dcx1110/ReprScope/releases/download/v2.0.1/ReprScope-2.0.1-demos.zip), unzip the archive and open `comparison.html` in a browser. Click a sample to inspect its neighbors in both models. The pages work offline.
 
 ![CNN and ViT features of the same 540 test images, colored by digit](docs/assets/digits.png)
 
 The two maps show the same 540 held-out handwritten digits. In this run, the small CNN and tiny ViT shared **44.5%** of their ten nearest neighbors on average, measured in the original 64-dimensional feature spaces. The panels use independent t-SNE fits. Their axes and cluster positions cannot be compared directly.
 
-## Install ReprScope 2.0
+## Install ReprScope
 
-For the CLI and Python API, [download the wheel](https://github.com/dcx1110/resnet50-tsne-visualization/releases/download/v2.0.0/reprscope-2.0.0-py3-none-any.whl). In a Python 3.10+ environment, run the following commands from the download directory.
+For the CLI and Python API, [download the wheel](https://github.com/dcx1110/ReprScope/releases/download/v2.0.1/reprscope-2.0.1-py3-none-any.whl). In a Python 3.10+ environment, run the following commands from the download directory.
 
 ```bash
-python -m pip install ./reprscope-2.0.0-py3-none-any.whl
+python -m pip install ./reprscope-2.0.1-py3-none-any.whl
 reprscope demo --architecture vit --out runs/vit
 ```
 
@@ -23,18 +23,18 @@ Open `runs/vit/explore.html` to inspect the result. If you also want the example
 
 ### Install from source
 
-Use Python 3.10 or newer. If you already have a checkout, update it with `git pull --ff-only` on `main` and skip the first two commands. On Windows PowerShell, activate the virtual environment with `.venv\Scripts\Activate.ps1`.
+Use Python 3.10 or newer. If you already have a checkout, [update its remote](docs/guide.md#existing-checkouts) and skip the first two commands. On Windows PowerShell, activate the virtual environment with `.venv\Scripts\Activate.ps1`.
 
 ```bash
-git clone https://github.com/dcx1110/resnet50-tsne-visualization.git
-cd resnet50-tsne-visualization
+git clone https://github.com/dcx1110/ReprScope.git
+cd ReprScope
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
 reprscope --version
 ```
 
-For a specific CUDA build, install the matching PyTorch and torchvision packages in the environment before installing ReprScope. Run the commands below from the repository root. The wheel includes the library and both commands. The example scripts, YAML file and `main.py` are in the source checkout.
+For a specific CUDA build, install the matching PyTorch and torchvision packages in the environment before installing ReprScope. Run the commands below from the repository root. The wheel includes the Python API and the `reprscope` command. The example scripts, YAML file and `main.py` are in the source checkout.
 
 ## Try it offline
 
@@ -143,16 +143,17 @@ reprscope project runs/cnn/features.npz --method umap --n-neighbors 20 --out run
 
 HTML embeds sample IDs and labels. Review them before sharing. `project` reads a cache without copying it. The [guide](docs/guide.md) explains how neighborhood overlap is computed, how to choose pooling and what to do for large datasets.
 
-## Upgrading from the ResNet-50 project
+## Configure an image experiment
 
-The repository URL and MIT license are unchanged. The package and new command are called **ReprScope**. `python main.py`, `resnet50-tsne` and `from src.feature_extractor import FeatureExtractor` remain available. Use [the image YAML](config/default_config.yaml) for configurable runs. Paths are relative to the working directory.
+Use [the example YAML](config/default_config.yaml) to choose a model, dataset, batch size and projection. Command-line arguments override the file. Run each experiment in a separate directory. These examples compare two backbones on the same sample of CIFAR-10.
 
 ```bash
-python main.py --config config/default_config.yaml --download --limit 500
-reprscope images --config config/default_config.yaml --model resnet18 --limit 500 --out runs/resnet18
+reprscope images --config config/default_config.yaml --model resnet50 --download --limit 500 --out runs/cnn-cifar
+reprscope images --config config/default_config.yaml --model vit_b_16 --limit 500 --out runs/vit-cifar
+reprscope compare runs/cnn-cifar/features.npz runs/vit-cifar/features.npz --names ResNet-50 ViT-B/16 --out runs/cifar-pair
 ```
 
-Existing numeric NPZ archives containing `features` and `labels` can be reprojected. Check the shape first. Old files containing only two coordinates cannot recover the original vectors. See [migration notes](docs/guide.md#migration).
+From the repository root, `python main.py` shows all commands. For example, `python main.py demo --architecture vit` runs the offline ViT experiment. See the [guide](docs/guide.md#existing-checkouts) for existing checkouts and cached features.
 
 ## Development
 

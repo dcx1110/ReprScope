@@ -1,4 +1,4 @@
-"""Compatibility imports for the original ResNet-50 project."""
+"""ReprScope compatibility imports for existing Python scripts."""
 
 from reprscope import __version__ as __version__
 

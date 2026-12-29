@@ -1,4 +1,4 @@
-# Choosing a representation
+# ReprScope · Model and pooling guide
 
 [English quick start](../README.md) · [中文说明](../README.zh-CN.md)
 
@@ -115,17 +115,32 @@ The two projections are fitted independently with matching settings. Treat t-SNE
 - Pooled features accumulate on CPU as float32. Projection and exact neighbor search operate in memory. Use `--limit` for large datasets. Static legends show at most 14 classes, with the full palette in JSON and the full class list in the single-view HTML.
 - Seeds help reproduce runs within the same environment. Record the dataset version, preprocessing, checkpoint revision and package versions. Hardware and library changes may alter results. The viewer embeds IDs, labels and the displayed metadata. CSV files prefix potentially active spreadsheet text with an apostrophe. NPZ preserves the original strings.
 
-## Migration
+## Existing checkouts
 
-Use `python -m pip install -e .` or `python -m pip install -r requirements.txt` from the repository root. For an installed wheel use the `reprscope` entry point. The previous distribution used `setup.py`. This version uses `pyproject.toml` and provides both CLI names.
+If your local `origin` points to this project's earlier GitHub address, update it from your existing checkout. Run the following commands on a clean `main` branch. A fork should keep its own origin and update the upstream remote instead.
+
+```bash
+git remote set-url origin https://github.com/dcx1110/ReprScope.git
+git pull --ff-only
+python -m pip install -e .
+reprscope --version
+```
+
+Use `reprscope`, `python -m reprscope` or, in a source checkout, `python main.py`. All three accept the same subcommands. The source script also accepts image-only flags for existing automation.
+
+### Image configuration
+
+The [example YAML](../config/default_config.yaml) accepts a model preset and a dataset. Paths are relative to the working directory. For example, download CIFAR-10 and cache torchvision weights before running an offline experiment.
 
 ```bash
 python scripts/prepare_data.py --dataset cifar10
-python scripts/download_pretrained.py --output models/resnet50.pth
-python main.py --model-path models/resnet50.pth --data-path data/cifar10 \
-  --output-path results/digits.jpg --batch-size 16 --device cpu --limit 500
+python scripts/download_pretrained.py --model resnet50 --output models/resnet50.pth
+reprscope images --config config/default_config.yaml --checkpoint models/resnet50.pth \
+  --batch-size 16 --device cpu --limit 500 --out runs/cifar
 ```
 
-The image CLI supports the keys in [config/default_config.yaml](../config/default_config.yaml). For older configs it also reads `tsne.perplexity`, `tsne.n_iter`, `tsne.random_state`, `output.visualization_path` and `output.features_path`. Use the new template for other settings. Training augmentation, legacy plotting style flags and logging stubs are not applied. `val` aliases the CIFAR test split. For an ImageFolder supply the split's class-folder root directly.
+The `val` split aliases the CIFAR test split. For an ImageFolder, supply the split's class-folder root directly. The image adapter also accepts `tsne.perplexity`, `tsne.n_iter`, `tsne.random_state`, `output.visualization_path` and `output.features_path` from existing configurations.
 
-The old README's missing `FeatureExtractor` is now implemented for ResNet-50 with `dataset="cifar10"`, `"cifar100"` or `"folder"`. Display labels are strings. Raw vectors are stored in `features.npz`, while coordinates go into `embedding.csv`. The previous main script sometimes stored coordinates under the features key. Re-extract from the original model when that happened.
+### Cached features
+
+Use `reprscope project` with numeric NPZ archives containing a `features` matrix and optional `labels`. A cache of two-dimensional plotting coordinates cannot recover the original high-dimensional vectors. Re-extract from the model in that case. Comparisons require stable, matching `ids`.
