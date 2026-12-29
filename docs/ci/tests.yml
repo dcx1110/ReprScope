@@ -1,0 +1,32 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    env:
+      HF_HUB_OFFLINE: "1"
+      MPLBACKEND: Agg
+      OMP_NUM_THREADS: "2"
+      LOKY_MAX_CPU_COUNT: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e '.[dev]'
+      - if: matrix.python == '3.13'
+        run: python -m pip install -e '.[vision,text,dit,umap]'
+      - run: ruff check .
+      - run: ruff format --check reprscope src tests examples scripts main.py
+      - run: python -m pytest -q
+      - run: reprscope demo --out runs/demo --formats html png
+      - run: python -m build

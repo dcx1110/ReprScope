@@ -1,76 +1,33 @@
-# Default Configuration for ResNet50 t-SNE Visualization
-
-# Model configuration
+# Paths are relative to your working directory. CLI flags take precedence.
 model:
   architecture: resnet50
-  num_classes: 10
-  pretrained: false
-  pretrained_path: ./models/resNet50.pth
-  extract_layer: avgpool  # Options: layer1, layer2, layer3, layer4, avgpool
-
-# Data configuration
+  pretrained: true
+  pretrained_path: null
+  extract_layer: null     # choose the preset for this architecture
+  pool: null
 data:
-  dataset: cifar10
-  data_root: ./data
-  batch_size: 128
-  num_workers: 4
-  shuffle: true
-  pin_memory: true
-  split: val  # Options: train, val, test
-
-# Data augmentation
-augmentation:
-  train:
-    random_crop: true
-    random_flip: true
-    color_jitter: false
-    rotation: false
-  val:
-    resize: 256
-    center_crop: 224
-
-# Normalization (ImageNet statistics)
-normalization:
-  mean: [0.485, 0.456, 0.406]
-  std: [0.229, 0.224, 0.225]
-
-# t-SNE configuration
-tsne:
-  n_components: 2
-  perplexity: 30
-  n_iter: 1000
-  learning_rate: 200.0
-  random_state: 42
-  metric: euclidean
-  init: random
-  verbose: 1
-
-# Visualization configuration
+  dataset: cifar10        # folder | cifar10 | cifar100
+  data_root: ./data/cifar10
+  batch_size: 32
+  num_workers: 0
+  split: test
+  download: false
+  limit: null
+projection:
+  method: tsne           # tsne | pca | umap
+  normalize: false
+  perplexity: null       # auto, bounded by the sample count
+  max_iter: 1000
+  pca_dim: 50            # 0 disables initial PCA
+  n_neighbors: 15
+  min_dist: 0.1
 visualization:
-  figsize: [20, 20]
-  dpi: 300
-  point_size: 20
-  font_size: 20
-  colormap: jet
-  save_format: jpg
-  show_plot: true
-  remove_axes: true
-  remove_borders: true
-
-# System configuration
+  formats: [png, svg, html]
+  dpi: 240
+  point_size: null
 system:
-  device: cuda  # Options: cuda, cpu, auto
+  device: auto
   seed: 42
-  deterministic: true
-
-# Output configuration
 output:
+  directory: ./runs/resnet50
   save_features: true
-  features_path: ./results/features.npz
-  visualization_path: ./results/tsne_visualization.jpg
-  class_indices_path: ./results/class_indices.json
-
-# Logging configuration
-logging:
-  level: INFO  # Options: DEBUG, INFO, WARNING, ERROR, CRITICAL
-  log_file: ./logs/feature_extraction.log

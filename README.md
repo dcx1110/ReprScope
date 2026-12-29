@@ -1,235 +1,157 @@
-# ResNet50 Feature Visualization with t-SNE
+# ReprScope
 
-A PyTorch implementation for extracting deep features from pre-trained ResNet50 and visualizing them using t-SNE dimensionality reduction technique. This project is particularly useful for understanding learned representations and analyzing feature distributions across different classes.
+**Explore the features inside a PyTorch model.** Extract one vector per sample, project it to two dimensions and inspect which neighbors change between models, layers or diffusion steps.
 
-## 📁 Project Structure
+[简体中文](README.zh-CN.md) · [Model and pooling guide](docs/guide.md) · [Examples](examples) · [MIT license](LICENSE)
 
-```
-resnet50-tsne-visualization/
-│
-├── README.md                    # Project documentation (this file)
-├── requirements.txt             # Python dependencies
-├── LICENSE                      # MIT License
-├── .gitignore                  # Git ignore rules
-├── setup.py                    # Package setup file
-│
-├── src/                        # Source code directory
-│   ├── __init__.py            # Package initializer
-│   ├── feature_extractor.py   # Main feature extraction class
-│   ├── model.py               # ResNet50 model definition
-│   └── utils.py               # Utility functions
-│
-├── configs/                    # Configuration files
-│   └── default_config.yaml    # Default configuration
-│
-├── models/                     # Pre-trained model weights
-│   ├── .gitkeep               # Placeholder for directory
-│   └── README.md              # Instructions for model files
-│
-├── data/                       # Dataset directory
-│   ├── .gitkeep               # Placeholder for directory
-│   └── README.md              # Data preparation instructions
-│
-├── results/                    # Output visualizations
-│   ├── .gitkeep               # Placeholder for directory
-│   └── sample_results/        # Sample visualization results
-│       └── tsne_cifar10.jpg   # Example t-SNE visualization
-│
-└── scripts/                    # Utility scripts
-    ├── download_pretrained.py  # Download pre-trained weights
-    └── prepare_data.py         # Data preparation script
-```
+![CNN and ViT features of the same 540 test images, colored by digit](docs/assets/digits.png)
 
-## ✨ Features
+The two maps show the same 540 held-out handwritten digits. In this run, the small CNN and tiny ViT shared **44.5%** of their ten nearest neighbors on average, measured in the original 64-dimensional feature spaces. The panels use independent t-SNE fits. Their axes and cluster positions cannot be compared directly.
 
-- 🚀 **Feature Extraction**: Extract high-dimensional features from any layer of ResNet50
-- 📊 **t-SNE Visualization**: Reduce dimensions and visualize feature distributions
-- 🎨 **Customizable Plots**: Beautiful, publication-ready visualizations with color-coded classes
-- 📦 **Modular Design**: Clean, reusable code structure with OOP design
-- 🔧 **Configurable**: Easy to adjust parameters via configuration files
-- 📈 **Batch Processing**: Efficient processing of large datasets
-- 💾 **Checkpoint Support**: Save and load extracted features for faster experimentation
+## Install ReprScope 2.0
 
-## 🚀 Quick Start
+Use Python 3.10 or newer. If you already have a checkout, update it with `git pull --ff-only` on `main` and skip the first two commands. On Windows PowerShell, activate the virtual environment with `.venv\Scripts\Activate.ps1`.
 
-### Installation
-
-1. **Clone the repository**
 ```bash
 git clone https://github.com/dcx1110/resnet50-tsne-visualization.git
 cd resnet50-tsne-visualization
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+reprscope --version
 ```
 
+For a specific CUDA build, install the matching PyTorch and torchvision packages in the environment before installing ReprScope. Run the commands below from the repository root. The wheel includes the library and both commands. The example scripts, YAML file and `main.py` are in the source checkout.
 
-3. **Install dependencies**
+## Try it offline
+
+After installation, this example needs no downloads. Run the first line for one plot or all three commands for a linked comparison.
+
 ```bash
-pip install -r requirements.txt
+reprscope demo --architecture cnn --out runs/cnn
+reprscope demo --architecture vit --out runs/vit
+reprscope compare runs/cnn/features.npz runs/vit/features.npz \
+  --names "Small CNN" "Tiny ViT" --title "Handwritten digits" --out runs/pair
 ```
 
-4. **Download pre-trained weights** (optional)
+Open **`runs/pair/comparison.html`** in a browser. Select a point to locate the same digit on both sides. Click **Lowest overlap** to find samples whose neighborhoods changed the most. The two networks train locally on the same 1,257 images from scikit-learn's digits dataset. The CNN trains for 10 epochs and the ViT for 25. The example illustrates representation analysis, with no claim about model superiority.
+
+Open **`runs/vit/explore.html`** to zoom, search by ID, filter classes and export the visible subset. The HTML files work without a server or CDN.
+
+## Choose an input
+
+| Input | Model and default representation | Install |
+| --- | --- | --- |
+| Image folders, CIFAR-10/100 | 62 torchvision presets, including ResNet, ViT, Swin and ConvNeXt | Base |
+| Image folders, CIFAR-10/100 | `timm:<name>` with native pre-classifier pooling | `python -m pip install -e '.[vision]'` |
+| UTF-8 CSV | Hugging Face `AutoModel` encoder, masked token mean | `python -m pip install -e '.[text]'` |
+| Prepared latent tensors | Diffusers `DiTTransformer2DModel`, mean over final block tokens | `python -m pip install -e '.[dit]'` |
+| PyTorch batches | Named modules, tensor / tuple / dictionary outputs | Base |
+| Saved feature matrix | PCA, t-SNE, optional UMAP | `python -m pip install -e '.[umap]'` for UMAP |
+
+### Images
+
+Point `--data` at the directory **containing class folders**, for example `images/cat/001.jpg` and `images/dog/002.jpg`. Relative paths become sample IDs. The default uses each model's pretrained weights and preprocessing. First use can download weights. Use `--checkpoint local.pth` for a matching state dict or `--random-init` to test the pipeline offline.
+
 ```bash
-python scripts/download_pretrained.py
+reprscope models
+reprscope layers vit_b_16
+reprscope images --data images --model resnet50 --out runs/resnet
+reprscope images --data images --model vit_b_16 --out runs/vit16
+reprscope images --data images --model swin_t --method pca --out runs/swin
+reprscope compare runs/resnet/features.npz runs/vit16/features.npz \
+  --names ResNet-50 ViT-B/16 --normalize --out runs/image-pair
 ```
 
-### Basic Usage
+Use `--limit 1000 --seed 42` to sample consistently across runs. Choose a new output directory for each experiment. [Compare two blocks with a single forward pass per batch](examples/multilayer.py).
+
+To use the optional timm backend, run these commands from the checkout.
+
+```bash
+python -m pip install -e '.[vision]'
+reprscope images --data images --model timm:vit_tiny_patch16_224 --out runs/timm
+```
+
+### Text Transformers
+
+```bash
+python -m pip install -e '.[text]'
+reprscope text --model bert-base-uncased --data examples/text.csv \
+  --pool mean --method pca --out runs/bert
+```
+
+Use a local model directory or a Hugging Face identifier. The [example CSV](examples/text.csv) has columns `id,text,label`. Only `text` is required for a single plot. Give stable IDs for comparisons. Mean and last-token pooling respect the attention mask. For BERT's first token, use `--pool cls`.
+
+### Diffusion Transformers
+
+```bash
+# Offline interface demo with a tiny, randomly initialized DiT
+python -m pip install -e '.[dit]'
+python examples/dit_timesteps.py
+```
+
+Open `runs/dit-time/joint/explore.html` to inspect both noise levels on a shared PCA basis. Open `runs/dit-time/comparison.html` to inspect neighborhood changes. The random-weight demo checks the interface only. For a trained class-conditional DiT, replace the model and data paths below.
+
+```bash
+reprscope dit --model ./my-pipeline --subfolder transformer --data noisy.npz \
+  --layer transformer_blocks.3 --pool mean --out runs/dit
+```
+
+The archive contains **already noised** `latents[N,C,H,W]`, integer `timesteps[N]` and `class_labels[N]`. Supply optional `ids[N]` and display `labels[N]`. [The DiT guide](docs/guide.md#diffusion-transformers) covers clean latents, paired noise levels, original `model(x,t,y)` implementations and interpretation limits.
+
+### Your own model
 
 ```python
-from src.feature_extractor import FeatureExtractor
+from reprscope import extract, visualize
 
-# Initialize the feature extractor
-extractor = FeatureExtractor(
-    model_path='./models/resNet50.pth',  # Path to pre-trained weights
-    data_path='./data/cifar10',          # Path to your dataset
-    batch_size=128,                       # Batch size for processing
-    num_classes=10,                       # Number of classes
-    device='cuda'                         # Use 'cpu' if GPU not available
-)
-
-# Run the complete pipeline
-tsne_features, labels = extractor.run(
-    save_path='./results/my_visualization.jpg'
-)
-
-# The extracted features and labels are also returned for further analysis
-print(f"t-SNE features shape: {tsne_features.shape}")
-print(f"Labels shape: {labels.shape}")
+# loader yields (inputs, labels, sample_ids). The layer path comes from model.named_modules().
+data = extract(model, loader, layer="blocks.5", pool="mean", device="auto")
+xy = visualize(data, "runs/block-5", method="tsne", normalize=True)
 ```
 
-### Advanced Usage
+For your own matrix, start with `FeatureSet(features, labels, ids)`. For multiple layers, use `extract_many(model, loader, {"layer2": "avg", "layer4": "avg"})`. See the [API recipes](docs/guide.md) for selectors, masks and multi-input batches.
 
-```python
-from src.feature_extractor import FeatureExtractor
+## Reuse an experiment
 
-# Create extractor with custom configuration
-extractor = FeatureExtractor(
-    model_path='./models/resNet50_custom.pth',
-    batch_size=256,
-    num_classes=100  # For CIFAR-100 or custom dataset
-)
-
-# Step-by-step execution for more control
-dataloader = extractor.load_data(split='val')
-model = extractor.load_model()
-
-# Extract features from a specific layer (optional)
-features, labels = extractor.extract_features(model, dataloader)
-
-# Apply t-SNE with custom parameters
-tsne_features = extractor.apply_tsne(
-    features, 
-    n_components=2,
-    perplexity=30,
-    random_state=42
-)
-
-# Create custom visualization
-extractor.visualize_tsne(
-    tsne_features, 
-    labels,
-    save_path='./results/custom_tsne.jpg',
-    figsize=(15, 15),
-    point_size=10
-)
+```bash
+reprscope project runs/cnn/features.npz --method pca --formats png pdf html --out runs/pca
+python -m pip install -e '.[umap]'
+reprscope project runs/cnn/features.npz --method umap --n-neighbors 20 --out runs/umap
 ```
 
-## 📊 Results
+| Output | Contents |
+| --- | --- |
+| `features.npz` | Original vectors, display labels, IDs and extraction metadata. Use `--features-only` to stop here. |
+| `embedding.csv` | Sample IDs, labels and the two coordinates used in every view |
+| `embedding.png`, `embedding.svg` | Static exports with matched colors. Also supports PDF and JPG. |
+| `explore.html` | Offline viewer with class filters, ID search and visible-point export |
+| `run.json` | Model, layer, pooling, effective reduction parameters, versions and palette |
+| `comparison.*` | Linked HTML, PNG, SVG, per-sample CSV and JSON summary for a pair |
 
-### Sample t-SNE Visualization
-The following image shows a t-SNE visualization of ResNet50 features extracted from CIFAR-10 dataset:
+HTML embeds sample IDs and labels. Review them before sharing. `project` reads a cache without copying it. The [guide](docs/guide.md) explains how neighborhood overlap is computed, how to choose pooling and what to do for large datasets.
 
-![t-SNE Visualization](results/sample_results/tsne_cifar10.jpg)
+## Upgrading from the ResNet-50 project
 
-Each color represents a different class, and the spatial proximity indicates feature similarity learned by the model.
+The repository URL and MIT license are unchanged. The package and new command are called **ReprScope**. `python main.py`, `resnet50-tsne` and `from src.feature_extractor import FeatureExtractor` remain available. Use [the image YAML](config/default_config.yaml) for configurable runs. Paths are relative to the working directory.
 
-## 🛠️ Configuration
-
-You can modify the default configuration in `configs/default_config.yaml`:
-
-```yaml
-model:
-  architecture: resnet50
-  num_classes: 10
-  pretrained_path: ./models/resNet50.pth
-
-data:
-  dataset: cifar10
-  data_root: ./data
-  batch_size: 128
-  num_workers: 4
-
-tsne:
-  n_components: 2
-  perplexity: 30
-  random_state: 42
-  n_iter: 1000
-
-visualization:
-  figsize: [20, 20]
-  dpi: 300
-  colormap: jet
+```bash
+python main.py --config config/default_config.yaml --download --limit 500
+reprscope images --config config/default_config.yaml --model resnet18 --limit 500 --out runs/resnet18
 ```
 
-## 📝 Code Explanation
+Existing numeric NPZ archives containing `features` and `labels` can be reprojected. Check the shape first. Old files containing only two coordinates cannot recover the original vectors. See [migration notes](docs/guide.md#migration).
 
-### Main Components
+## Development
 
-1. **`FeatureExtractor` Class**: The core class that handles the entire pipeline
-   - `load_data()`: Loads and preprocesses the dataset
-   - `load_model()`: Initializes and loads the pre-trained ResNet50
-   - `extract_features()`: Extracts features from the model
-   - `apply_tsne()`: Applies t-SNE dimensionality reduction
-   - `visualize_tsne()`: Creates and saves the visualization
+```bash
+python -m pip install -e '.[dev,vision,text,dit,umap]'
+python -m pytest -q
+ruff check .
+python -m build
+```
 
-2. **Data Processing**: 
-   - Automatic data augmentation for training
-   - Normalization using ImageNet statistics
-   - Efficient batch processing with DataLoader
+Tests initialize small local models and need no remote checkpoints. Optional integrations skip when the corresponding extra is absent. For a new adapter, include the layer path, tensor layout, preprocessing and an offline test against the model's direct forward output.
 
-3. **Feature Extraction**:
-   - Extracts features from the final layer before classification
-   - Supports extraction from intermediate layers
-   - Handles GPU/CPU computation automatically
+The [GitHub Actions template](docs/ci/tests.yml) runs the base suite on Python 3.10 and the extended suite on Python 3.13. It is inactive in `docs/ci/`. To enable automatic checks on pushes and pull requests, a maintainer with workflow permissions can copy it to `.github/workflows/tests.yml` and commit the file.
 
-4. **Visualization**:
-   - Color-coded points for different classes
-   - Customizable plot parameters
-   - High-resolution output for publications
-
-## 📋 Requirements
-
-- Python 3.7+
-- PyTorch 1.9.0+
-- torchvision 0.10.0+
-- NumPy 1.19.0+
-- Matplotlib 3.3.0+
-- scikit-learn 0.24.0+
-- tqdm 4.62.0+
-- Pillow 8.0.0+
-- PyYAML 5.4.0+ (for configuration files)
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- ResNet50 architecture from [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385)
-- t-SNE algorithm from [Visualizing Data using t-SNE](https://www.jmlr.org/papers/v9/vandermaaten08a.html)
-- CIFAR-10 dataset from [Learning Multiple Layers of Features from Tiny Images](https://www.cs.toronto.edu/~kriz/cifar.html)
-
-## 🌟 Star History
-
-If you find this project useful, please consider giving it a star ⭐️
-
----
-<p align="center">Made with ❤️ by [Your Name]</p>
+[MIT](LICENSE) · Chenxun Deng

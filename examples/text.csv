@@ -1,0 +1,13 @@
+id,text,label
+s01,A goalkeeper caught the ball.,sport
+s02,The referee blew the final whistle.,sport
+s03,The runners finished the marathon.,sport
+s04,Our team scored twice in the second half.,sport
+f01,Chop the onions before heating the pan.,food
+f02,We baked a loaf of bread.,food
+f03,The soup needs a little salt.,food
+f04,Slice the apple into wedges.,food
+m01,The violinist tuned her strings.,music
+m02,A pianist performed at the concert.,music
+m03,The choir rehearsed before the show.,music
+m04,He changed the strings on his guitar.,music

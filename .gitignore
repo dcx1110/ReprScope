@@ -205,3 +205,12 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Local data and experiment outputs
+/data/
+/models/
+/results/
+/runs/
+*.pth
+*.safetensors
+.DS_Store

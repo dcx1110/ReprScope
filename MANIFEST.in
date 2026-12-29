@@ -1,0 +1,6 @@
+include README.zh-CN.md main.py requirements.txt
+recursive-include config *.yaml
+recursive-include docs *.md *.png *.yml
+recursive-include examples *.py *.csv
+recursive-include scripts *.py
+recursive-include tests *.py

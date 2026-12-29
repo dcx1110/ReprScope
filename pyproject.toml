@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reprscope"
+version = "2.0.0"
+description = "Explore PyTorch representations across CNNs, Transformers and diffusion models."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Chenxun Deng"}]
+keywords = ["pytorch", "tsne", "embeddings", "transformers", "diffusion"]
+dependencies = [
+    "torch>=2.6", "torchvision>=0.21", "numpy>=1.24",
+    "scikit-learn>=1.3", "threadpoolctl>=3", "matplotlib>=3.7", "PyYAML>=6",
+]
+
+[project.optional-dependencies]
+vision = ["timm>=1.0"]
+text = ["transformers>=4.45"]
+dit = ["diffusers>=0.32", "accelerate>=1"]
+umap = ["umap-learn>=0.5.6"]
+dev = ["pytest>=8", "ruff>=0.9", "build>=1"]
+
+[project.scripts]
+reprscope = "reprscope.cli:main"
+resnet50-tsne = "reprscope.cli:legacy_main"
+
+[project.urls]
+Repository = "https://github.com/dcx1110/resnet50-tsne-visualization"
+
+[tool.setuptools]
+packages = ["reprscope", "src"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
