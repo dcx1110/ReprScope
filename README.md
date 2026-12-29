@@ -2,13 +2,26 @@
 
 **Explore the features inside a PyTorch model.** Extract one vector per sample, project it to two dimensions and inspect which neighbors change between models, layers or diffusion steps.
 
-[简体中文](README.zh-CN.md) · [Model and pooling guide](docs/guide.md) · [Examples](examples) · [MIT license](LICENSE)
+[简体中文](README.zh-CN.md) · [Download v2.0.0](https://github.com/dcx1110/resnet50-tsne-visualization/releases/tag/v2.0.0) · [Model and pooling guide](docs/guide.md) · [Examples](examples) · [MIT license](LICENSE)
+
+**Try it without Python.** [Download the interactive demos](https://github.com/dcx1110/resnet50-tsne-visualization/releases/download/v2.0.0/ReprScope-2.0.0-demos.zip), unzip the archive and open `comparison.html` in a browser. Click a sample to inspect its neighbors in both models. The pages work offline.
 
 ![CNN and ViT features of the same 540 test images, colored by digit](docs/assets/digits.png)
 
 The two maps show the same 540 held-out handwritten digits. In this run, the small CNN and tiny ViT shared **44.5%** of their ten nearest neighbors on average, measured in the original 64-dimensional feature spaces. The panels use independent t-SNE fits. Their axes and cluster positions cannot be compared directly.
 
 ## Install ReprScope 2.0
+
+For the CLI and Python API, [download the wheel](https://github.com/dcx1110/resnet50-tsne-visualization/releases/download/v2.0.0/reprscope-2.0.0-py3-none-any.whl). In a Python 3.10+ environment, run the following commands from the download directory.
+
+```bash
+python -m pip install ./reprscope-2.0.0-py3-none-any.whl
+reprscope demo --architecture vit --out runs/vit
+```
+
+Open `runs/vit/explore.html` to inspect the result. If you also want the example scripts, configuration files and tests, use the source installation below instead.
+
+### Install from source
 
 Use Python 3.10 or newer. If you already have a checkout, update it with `git pull --ff-only` on `main` and skip the first two commands. On Windows PowerShell, activate the virtual environment with `.venv\Scripts\Activate.ps1`.
 

@@ -1,14 +1,27 @@
 # ReprScope · 深度模型特征可视化
 
-[English](README.md) · [模型与池化指南](docs/guide.md) · [示例代码](examples) · [MIT 开源许可](LICENSE)
+[English](README.md) · [下载 v2.0.0](https://github.com/dcx1110/resnet50-tsne-visualization/releases/tag/v2.0.0) · [模型与池化指南](docs/guide.md) · [示例代码](examples) · [MIT 开源许可](LICENSE)
 
 用同一套 PyTorch 接口提取 CNN、视觉 Transformer、文本编码器和扩散 Transformer 的中间特征。每个点代表一条样本。选中它，可以查看另一个模型如何表示同一条样本，以及两个模型认为哪些样本与它最相近。
+
+**免安装体验**　[下载交互示例](https://github.com/dcx1110/resnet50-tsne-visualization/releases/download/v2.0.0/ReprScope-2.0.0-demos.zip)，解压后用浏览器打开 `comparison.html`。点击一个样本即可查看两个模型各自的近邻。所有页面都能离线使用，无需安装 Python。
 
 ![同一批手写数字的 CNN 与 ViT 特征分布](docs/assets/digits.png)
 
 这张图来自实际训练的小型 CNN 和 ViT。两者使用相同的 1,257 张训练图和 540 张测试图。CNN 训练 10 轮，ViT 训练 25 轮。上图只展示测试集。两个模型分别在 64 维空间中为每张图找出最近的 10 张图，平均有 **44.5%** 的近邻重合。这个指标衡量局部相似性，不能据此判断准确率高低。左右两图各自拟合 t-SNE，坐标和簇的位置不能跨图直接比较。
 
 ## 安装 ReprScope 2.0
+
+使用命令行和 Python API 时，可直接[下载 wheel 安装包](https://github.com/dcx1110/resnet50-tsne-visualization/releases/download/v2.0.0/reprscope-2.0.0-py3-none-any.whl)。在 Python 3.10 或更高版本的环境中，进入下载目录后运行以下命令。
+
+```bash
+python -m pip install ./reprscope-2.0.0-py3-none-any.whl
+reprscope demo --architecture vit --out runs/vit
+```
+
+打开 `runs/vit/explore.html` 即可查看结果。需要示例脚本、配置文件或测试代码时，可选用下方的源码安装方式。
+
+### 从源码安装
 
 请使用 Python 3.10 或更高版本。如果已有本地仓库，在 `main` 分支执行 `git pull --ff-only` 后跳过前两行。Windows PowerShell 用户请用 `.venv\Scripts\Activate.ps1` 激活虚拟环境。
 
